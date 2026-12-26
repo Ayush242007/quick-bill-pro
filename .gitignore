@@ -1,6 +1,5 @@
 node_modules/
 dist/
-downloads/*.apk
 .firebase/
 .env*
 .DS_Store
