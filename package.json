@@ -1,0 +1,29 @@
+{
+  "name": "quickbill-pro",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server.js",
+    "test": "node --test tests/utils.test.mjs"
+  },
+  "dependencies": {
+    "@capacitor-firebase/authentication": "7",
+    "@capacitor/core": "7",
+    "@capacitor/filesystem": "7",
+    "@capacitor/share": "7",
+    "@capacitor/splash-screen": "7",
+    "@capacitor/status-bar": "7",
+    "express": "^5.1.0",
+    "firebase": "^11.6.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9"
+  },
+  "devDependencies": {
+    "@capacitor/android": "7",
+    "@capacitor/cli": "7",
+    "vite": "^6.2.0"
+  }
+}

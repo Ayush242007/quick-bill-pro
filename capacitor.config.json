@@ -1,0 +1,29 @@
+{
+  "appId": "com.quickbill.pro",
+  "appName": "QuickBill",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0b0f14",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": false,
+      "providers": ["google.com"]
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "backgroundColor": "#0b0f14",
+      "style": "DARK"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "backgroundColor": "#0b0f14",
+      "showSpinner": false
+    }
+  }
+}

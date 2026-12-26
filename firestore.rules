@@ -1,0 +1,286 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// Collection invoices (ID: inv_<id>, 1..128 chars) ->
+//   id: string (optional, immutable, == invoiceId)
+//   ownerId: string (required, immutable, == request.auth.uid, 1..128 chars)
+//   invoiceNo: string (required, immutable, ^INV-[0-9]{4,7}$)
+//   customer: string (required, 1..80 chars)
+//   isWalkIn: bool (required)
+//   items: list (required, 1..200; items[0] schema/math validated)
+//   subtotal, discountValue, discountAmount, taxableAmount, gstPercent, gstAmount,
+//     carriageCharge, total, amountPaid, balanceDue: number (required, cross-checked)
+//   discountType: 'flat' | 'percent'; paymentStatus: 'paid' | 'partial' | 'unpaid'
+//   createdAt: string (required, immutable, ISO-8601 UTC)
+//   updatedAt: string (required, '' or ISO-8601 UTC on create; ISO-8601 UTC on update)
+//
+// Collection shopSettings (ID: <ownerId>) ->
+//   ownerId (immutable == ownerId), shopName, shopPhone, shopAddress, shopGstin,
+//   defaultPrintFormat, defaultGst, theme, motion, sound, vibrate,
+//   invoiceSeq (int monotonic <= 10000000), walkInSeq (int monotonic <= 10000000),
+//   customers (list <= 1000), updatedAt (ISO-8601 UTC)
+//
+// Collection products (ID: prod_<id>, 1..128 chars) ->
+//   id (optional, immutable == productId), ownerId (immutable == request.auth.uid),
+//   name (1..60), price (>0..100000000), unit (1..16), category (1..32), sku (<=32),
+//   gstPercent (0..100), stock (0..1000000), createdAt (immutable ISO UTC), updatedAt (ISO UTC)
+//
+// Collection payments (ID: pay_<id>, 1..128 chars, immutable ledger entries) ->
+//   id (optional == paymentId), ownerId (== request.auth.uid),
+//   invoiceId (must reference caller-owned invoice), invoiceNo (^INV-[0-9]{4,7}$),
+//   customer (1..80), amount (>0..100000000), method ('cash'|'upi'|'card'|'bank'),
+//   note (<=120), createdAt (ISO UTC)
+//
+// Access Matrix:
+//   invoices: get/list/create/update/delete owner only
+//   shopSettings: get/create/update owner only; list/delete denied
+//   products: get/list/create/update/delete owner only
+//   payments: get/list/create/delete owner only; update denied (append-only ledger)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonNegNumber(val, maxVal) {
+      return val is number && val >= 0 && val <= maxVal;
+    }
+
+    function isNonNegInt(val, maxVal) {
+      return val is int && val >= 0 && val <= maxVal;
+    }
+
+    function approxEqual(a, b) {
+      return (a - b) <= 0.02 && (b - a) <= 0.02;
+    }
+
+    function isIsoDateString(val) {
+      return val is string && val.size() >= 20 && val.size() <= 40
+        && val.matches("^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,9})?Z$");
+    }
+
+    function isValidInvoiceNo(val) {
+      return val is string && val.size() >= 8 && val.size() <= 11
+        && val.matches("^INV-[0-9]{4,7}$");
+    }
+
+    function isValidItem(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'name', 'price', 'qty', 'total'])
+        && item.keys().hasOnly(['id', 'name', 'price', 'qty', 'total'])
+        && item.id is string && item.id.size() >= 1 && item.id.size() <= 128
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 60
+        && item.price is number && item.price > 0 && item.price <= 100000000
+        && item.qty is number && item.qty > 0 && item.qty <= 1000000
+        && item.total is number && item.total >= 0 && item.total <= 100000000
+        && approxEqual(item.total, item.price * item.qty);
+    }
+
+    function isValidDiscount(data) {
+      return (data.discountType == 'flat'
+          && ((data.discountValue <= data.subtotal && approxEqual(data.discountAmount, data.discountValue))
+            || (data.discountValue > data.subtotal && approxEqual(data.discountAmount, data.subtotal))))
+        || (data.discountType == 'percent'
+          && data.discountValue <= 100
+          && approxEqual(data.discountAmount, data.subtotal * data.discountValue / 100));
+    }
+
+    function isValidPaymentState(data) {
+      return (data.paymentStatus == 'paid' && data.balanceDue <= 0.01 && approxEqual(data.amountPaid, data.total))
+        || (data.paymentStatus == 'unpaid' && data.amountPaid <= 0.01 && approxEqual(data.balanceDue, data.total))
+        || (data.paymentStatus == 'partial' && data.amountPaid > 0 && data.balanceDue > 0 && approxEqual(data.amountPaid + data.balanceDue, data.total));
+    }
+
+    function isValidInvoice(data, invoiceId) {
+      return invoiceId.size() >= 1 && invoiceId.size() <= 128
+        && hasRequiredFields(data, [
+          'ownerId', 'invoiceNo', 'customer', 'isWalkIn', 'items',
+          'subtotal', 'discountType', 'discountValue', 'discountAmount',
+          'taxableAmount', 'gstPercent', 'gstAmount', 'carriageCharge',
+          'total', 'paymentStatus', 'amountPaid', 'balanceDue',
+          'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'id', 'ownerId', 'invoiceNo', 'customer', 'isWalkIn', 'items',
+          'subtotal', 'discountType', 'discountValue', 'discountAmount',
+          'taxableAmount', 'gstPercent', 'gstAmount', 'carriageCharge',
+          'total', 'paymentStatus', 'amountPaid', 'balanceDue',
+          'createdAt', 'updatedAt'
+        ])
+        && (!('id' in data) || (data.id is string && data.id == invoiceId))
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && isValidInvoiceNo(data.invoiceNo)
+        && data.customer is string && data.customer.size() >= 1 && data.customer.size() <= 80
+        && data.isWalkIn is bool
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 200
+        && isValidItem(data.items[0])
+        && isNonNegNumber(data.subtotal, 100000000)
+        && data.discountType is string && data.discountType in ['flat', 'percent']
+        && isNonNegNumber(data.discountValue, 100000000)
+        && isNonNegNumber(data.discountAmount, 100000000)
+        && isValidDiscount(data)
+        && isNonNegNumber(data.taxableAmount, 100000000)
+        && approxEqual(data.taxableAmount, data.subtotal - data.discountAmount)
+        && isNonNegNumber(data.gstPercent, 100)
+        && isNonNegNumber(data.gstAmount, 100000000)
+        && approxEqual(data.gstAmount, data.taxableAmount * data.gstPercent / 100)
+        && isNonNegNumber(data.carriageCharge, 1000000)
+        && isNonNegNumber(data.total, 100000000)
+        && approxEqual(data.total, data.taxableAmount + data.gstAmount + data.carriageCharge)
+        && data.paymentStatus is string && data.paymentStatus in ['paid', 'partial', 'unpaid']
+        && isNonNegNumber(data.amountPaid, 100000000)
+        && data.amountPaid <= data.total + 0.01
+        && isNonNegNumber(data.balanceDue, 100000000)
+        && data.balanceDue <= data.total + 0.01
+        && isValidPaymentState(data)
+        && isIsoDateString(data.createdAt)
+        && (data.updatedAt == '' || isIsoDateString(data.updatedAt));
+    }
+
+    function isValidShopSettings(data) {
+      return hasRequiredFields(data, [
+          'ownerId', 'shopName', 'shopPhone', 'shopAddress', 'shopGstin',
+          'defaultPrintFormat', 'defaultGst', 'theme', 'motion',
+          'sound', 'vibrate', 'invoiceSeq', 'walkInSeq', 'customers', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'ownerId', 'shopName', 'shopPhone', 'shopAddress', 'shopGstin',
+          'defaultPrintFormat', 'defaultGst', 'theme', 'motion',
+          'sound', 'vibrate', 'invoiceSeq', 'walkInSeq', 'customers', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 60
+        && data.shopPhone is string && data.shopPhone.size() <= 24
+        && data.shopAddress is string && data.shopAddress.size() <= 120
+        && data.shopGstin is string && data.shopGstin.size() <= 20
+        && data.defaultPrintFormat is string && data.defaultPrintFormat in ['thermal-58', 'thermal-80', 'a4']
+        && isNonNegNumber(data.defaultGst, 100)
+        && data.theme is string && data.theme in ['dark', 'light']
+        && data.motion is string && data.motion in ['smooth', 'instant']
+        && data.sound is bool
+        && data.vibrate is bool
+        && isNonNegInt(data.invoiceSeq, 10000000)
+        && isNonNegInt(data.walkInSeq, 10000000)
+        && data.customers is list && data.customers.size() <= 1000
+        && (data.customers.size() == 0 || (data.customers[0] is string && data.customers[0].size() <= 60))
+        && isIsoDateString(data.updatedAt);
+    }
+
+    function isValidProduct(data, productId) {
+      return productId.size() >= 1 && productId.size() <= 128
+        && hasRequiredFields(data, [
+          'ownerId', 'name', 'price', 'unit', 'category', 'sku',
+          'gstPercent', 'stock', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'id', 'ownerId', 'name', 'price', 'unit', 'category', 'sku',
+          'gstPercent', 'stock', 'createdAt', 'updatedAt'
+        ])
+        && (!('id' in data) || (data.id is string && data.id == productId))
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.price is number && data.price > 0 && data.price <= 100000000
+        && data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 16
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 32
+        && data.sku is string && data.sku.size() <= 32
+        && isNonNegNumber(data.gstPercent, 100)
+        && isNonNegNumber(data.stock, 1000000)
+        && isIsoDateString(data.createdAt)
+        && isIsoDateString(data.updatedAt);
+    }
+
+    function isValidPayment(data, paymentId) {
+      return paymentId.size() >= 1 && paymentId.size() <= 128
+        && hasRequiredFields(data, [
+          'ownerId', 'invoiceId', 'invoiceNo', 'customer',
+          'amount', 'method', 'note', 'createdAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'id', 'ownerId', 'invoiceId', 'invoiceNo', 'customer',
+          'amount', 'method', 'note', 'createdAt'
+        ])
+        && (!('id' in data) || (data.id is string && data.id == paymentId))
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.invoiceId is string && data.invoiceId.size() >= 1 && data.invoiceId.size() <= 128
+        && isValidInvoiceNo(data.invoiceNo)
+        && data.customer is string && data.customer.size() >= 1 && data.customer.size() <= 80
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
+        && data.method is string && data.method in ['cash', 'upi', 'card', 'bank']
+        && data.note is string && data.note.size() <= 120
+        && isIsoDateString(data.createdAt);
+    }
+
+    match /invoices/{invoiceId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && isValidInvoice(request.resource.data, invoiceId)
+        && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['id', 'ownerId', 'invoiceNo', 'createdAt'])
+        && isValidInvoice(request.resource.data, invoiceId)
+        && request.resource.data.ownerId == request.auth.uid
+        && isIsoDateString(request.resource.data.updatedAt);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /shopSettings/{ownerId} {
+      allow get: if isOwner(ownerId);
+      allow list, delete: if false;
+      allow create: if isOwner(ownerId)
+        && isValidShopSettings(request.resource.data)
+        && request.resource.data.ownerId == ownerId;
+      allow update: if isOwner(ownerId)
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidShopSettings(request.resource.data)
+        && request.resource.data.ownerId == ownerId
+        && request.resource.data.invoiceSeq >= resource.data.invoiceSeq
+        && request.resource.data.walkInSeq >= resource.data.walkInSeq;
+    }
+
+    match /products/{productId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && isValidProduct(request.resource.data, productId)
+        && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt'])
+        && isValidProduct(request.resource.data, productId)
+        && request.resource.data.ownerId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /payments/{paymentId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && isValidPayment(request.resource.data, paymentId)
+        && request.resource.data.ownerId == request.auth.uid
+        && exists(/databases/$(database)/documents/invoices/$(request.resource.data.invoiceId))
+        && get(/databases/$(database)/documents/invoices/$(request.resource.data.invoiceId)).data.ownerId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "127194092598",
+    "project_id": "loyal-verve-k4flp",
+    "storage_bucket": "loyal-verve-k4flp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:127194092598:android:39243e41a5bb833c29f497",
+        "android_client_info": {
+          "package_name": "com.quickbill.pro"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "127194092598-mua22dlm1oibi53ic600celr78pm0elh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.quickbill.pro",
+            "certificate_hash": "682c31d8f6084433e4b9a25b8a4054283c2a0e74"
+          }
+        },
+        {
+          "client_id": "127194092598-vu42mmm69hi2dtd4eeohvlp9gojvc9ab.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDJ9_93wBhSecVkNgnymJXJ-E9IW0_jYHo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "127194092598-vu42mmm69hi2dtd4eeohvlp9gojvc9ab.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14" id="metaThemeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="QuickBill">
+  <meta name="description" content="Installable shop billing, product catalog, customer Udhaar ledger, sales analytics, and thermal/A4 invoice printing app.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <title>QuickBill — Shop Billing &amp; Ledger</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Desktop Left Sidebar -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">₹</span>
+        <div class="brand-text">
+          <div class="brand-title" id="sidebarShopName">QuickBill Shop</div>
+          <div class="brand-sub"><span class="conn-dot" id="connDotSidebar" aria-hidden="true"></span><span id="connLabelSidebar">Online</span></div>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <button type="button" class="nav-item active" data-view="bill">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/><line x1="8" y1="18" x2="10" y2="18"/></svg>
+          <span>New Bill</span>
+        </button>
+        <button type="button" class="nav-item" data-view="products">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Products</span>
+          <span class="nav-badge tabular" id="navProductsBadge" hidden>0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="invoices">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Invoices</span>
+        </button>
+        <button type="button" class="nav-item" data-view="ledger">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Ledger</span>
+          <span class="nav-badge warn tabular" id="navDueBadge" hidden></span>
+        </button>
+        <button type="button" class="nav-item" data-view="reports">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Reports</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-secondary btn-block" id="installBtnSide" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Install App</span>
+        </button>
+        <button type="button" class="account-card" id="authBtnSide" aria-label="Sign in with Google">
+          <span class="avatar" id="avatarSide">?</span>
+          <div class="account-info">
+            <div class="account-name" id="authNameSide">Sign in</div>
+            <div class="account-sub" id="authSubSide">Sync across devices</div>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Mobile Compact Top Bar -->
+      <header class="mobile-topbar">
+        <div class="brand">
+          <span class="brand-mark sm" aria-hidden="true">₹</span>
+          <div class="brand-text">
+            <h1 id="shopTitleHeading">QuickBill Shop</h1>
+            <span class="invoice-meta" id="currentBillMeta">INV-0001 · Ready</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="installBtnTop" aria-label="Install app" title="Install App" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="mobileSettingsBtn" aria-label="Settings" title="Settings">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button type="button" class="icon-btn auth-btn" id="authBtn" aria-label="Sign in with Google">
+            <span id="authBtnLabel">Sign in</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Global Banners -->
+      <div id="authFallbackBanner" class="banner warn" role="alert" hidden>
+        <span id="authFallbackText">Open in a browser tab to sign in with Google.</span>
+        <a id="openInBrowserLink" class="banner-btn" href="#" target="_blank" rel="noopener noreferrer">Open in Browser to Sign In</a>
+      </div>
+
+      <div id="installBanner" class="banner accent" hidden>
+        <span>Install QuickBill on your home screen for one-tap billing.</span>
+        <div class="banner-actions">
+          <button type="button" class="banner-btn primary" id="installBannerBtn">Install</button>
+          <button type="button" class="banner-btn" id="dismissInstallBannerBtn" aria-label="Dismiss install prompt">Later</button>
+        </div>
+      </div>
+
+      <div id="editingBillBanner" class="banner info" hidden>
+        <span id="editingBillText"></span>
+        <button type="button" class="banner-btn" id="cancelBillEditBtn">Discard changes</button>
+      </div>
+
+      <!-- VIEW: BILLING POS -->
+      <section class="view active" id="viewBill" aria-label="New bill">
+        <!-- Quick Catalog Strip (shown when user has products) -->
+        <div class="quick-strip" id="quickProductStrip" hidden>
+          <div class="quick-strip-scroll" id="quickProductList"></div>
+        </div>
+
+        <div class="pos-workspace">
+          <!-- Bill Table Panel -->
+          <div class="bill-panel">
+            <div class="panel-head">
+              <div class="panel-head-title">
+                <span id="desktopBillHeading">Current Bill</span>
+                <span class="pill-meta tabular" id="desktopBillMeta">INV-0001</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm danger-text" id="clearBtn" title="Clear Bill">Clear Bill</button>
+            </div>
+            <div class="table-head" aria-hidden="true">
+              <div class="col-sr">#</div>
+              <div class="col-item">Item</div>
+              <div class="col-num">Rate</div>
+              <div class="col-qty">Qty</div>
+              <div class="col-num">Amount</div>
+            </div>
+            <div class="bill-list" id="billList" role="list" aria-live="polite"></div>
+            <div class="bill-footer-meta">
+              <span id="itemCountLabel">0 items</span>
+              <span>Tap row to edit · Swipe left to remove</span>
+            </div>
+          </div>
+
+          <!-- Entry + Keypad Panel -->
+          <div class="entry-panel">
+            <div class="total-bar">
+              <div>
+                <div class="total-label">Total</div>
+                <div class="total-meta tabular" id="totalSubMeta"></div>
+              </div>
+              <output class="total-value tabular" id="grandTotal">₹0.00</output>
+            </div>
+
+            <div class="name-row">
+              <input type="text" id="itemNameInput" class="field-input" placeholder="Item name (optional)" maxlength="60" autocomplete="off" aria-label="Item name">
+              <button type="button" class="inline-action-btn" id="cancelItemEditBtn" hidden>Cancel</button>
+              <button type="button" class="inline-action-btn danger" id="deleteItemBtn" hidden>Delete</button>
+            </div>
+
+            <div class="field-pair">
+              <button type="button" class="num-display active" id="priceBox" aria-pressed="true">
+                <span class="num-display-label">Price (₹)</span>
+                <span class="num-display-val tabular" id="priceValue"><span class="ph">0.00</span></span>
+              </button>
+              <button type="button" class="num-display" id="qtyBox" aria-pressed="false">
+                <span class="num-display-label">Quantity</span>
+                <span class="num-display-val tabular" id="qtyValue"><span class="ph">1</span></span>
+              </button>
+            </div>
+
+            <div class="numpad" role="group" aria-label="Number keypad">
+              <button type="button" class="key" data-num="7">7</button>
+              <button type="button" class="key" data-num="8">8</button>
+              <button type="button" class="key" data-num="9">9</button>
+              <button type="button" class="key key-save" id="saveBtn">Save</button>
+
+              <button type="button" class="key" data-num="4">4</button>
+              <button type="button" class="key" data-num="5">5</button>
+              <button type="button" class="key" data-num="6">6</button>
+              <button type="button" class="key key-enter" id="enterBtn">
+                <span id="enterBtnLabel">Next</span>
+                <small id="enterBtnSub">Qty ↵</small>
+              </button>
+
+              <button type="button" class="key" data-num="1">1</button>
+              <button type="button" class="key" data-num="2">2</button>
+              <button type="button" class="key" data-num="3">3</button>
+
+              <button type="button" class="key" data-num=".">.</button>
+              <button type="button" class="key" data-num="0">0</button>
+              <button type="button" class="key key-back" id="backspaceBtn" aria-label="Backspace">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: PRODUCT CATALOG -->
+      <section class="view" id="viewProducts" aria-label="Product catalog" hidden>
+        <div class="view-header">
+          <div>
+            <h2>Product Catalog</h2>
+            <p class="view-sub">Save your items once for one-tap billing and stock tracking.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="addProductBtn">+ Add Product</button>
+        </div>
+        <div class="toolbar-row">
+          <input type="search" id="productSearch" class="field-input" placeholder="Search products, SKU, or category...">
+          <div class="chip-strip" id="productCategoryChips"></div>
+        </div>
+        <div class="card-grid" id="productsGrid"></div>
+      </section>
+
+      <!-- VIEW: INVOICES -->
+      <section class="view" id="viewInvoices" aria-label="Invoices" hidden>
+        <div class="view-header">
+          <div>
+            <h2>Invoices</h2>
+            <p class="view-sub">Preview, print, share, edit, or collect payments on saved bills.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="invoicesExportCsvBtn">Export CSV</button>
+        </div>
+        <div class="toolbar-row">
+          <input type="search" id="invoiceSearch" class="field-input" placeholder="Search customer, invoice #, or date...">
+          <div class="chip-strip" id="invoiceStatusChips">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="unpaid">Unpaid</button>
+            <button type="button" class="chip" data-filter="partial">Partial</button>
+            <button type="button" class="chip" data-filter="paid">Paid</button>
+          </div>
+        </div>
+        <div class="stack-list" id="invoicesList"></div>
+      </section>
+
+      <!-- VIEW: CUSTOMER LEDGER -->
+      <section class="view" id="viewLedger" aria-label="Customer ledger" hidden>
+        <div class="view-header" id="ledgerHeader">
+          <div>
+            <h2>Customer Ledger</h2>
+            <p class="view-sub">Track credit (Udhaar), statements, and collected payments per customer.</p>
+          </div>
+        </div>
+        <div class="toolbar-row" id="ledgerToolbar">
+          <input type="search" id="ledgerSearch" class="field-input" placeholder="Search customer name...">
+          <div class="chip-strip" id="ledgerFilterChips">
+            <button type="button" class="chip active" data-ledger-filter="all">All Customers</button>
+            <button type="button" class="chip" data-ledger-filter="due">Has Udhaar</button>
+          </div>
+        </div>
+        <div id="ledgerContent" class="stack-list"></div>
+      </section>
+
+      <!-- VIEW: REPORTS & ANALYTICS -->
+      <section class="view" id="viewReports" aria-label="Sales reports" hidden>
+        <div class="view-header">
+          <div>
+            <h2>Reports &amp; Analytics</h2>
+            <p class="view-sub">Live sales trends, payment status breakdown, and top-selling items.</p>
+          </div>
+          <div class="header-btn-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="reportsExportCsvBtn">CSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="reportsExportJsonBtn">JSON Backup</button>
+          </div>
+        </div>
+        <div id="reportsContent" class="reports-layout"></div>
+      </section>
+
+      <!-- VIEW: SETTINGS -->
+      <section class="view" id="viewSettings" aria-label="Settings" hidden>
+        <div class="view-header">
+          <div>
+            <h2>Settings</h2>
+            <p class="view-sub">Shop details shown on receipts, defaults, appearance, and backups.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="surface-card">
+            <h3>Shop Profile</h3>
+            <div class="form-group">
+              <label for="setShopName">Shop Name</label>
+              <input type="text" id="setShopName" class="modal-input" maxlength="60" placeholder="QuickBill Shop">
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="setShopPhone">Phone</label>
+                <input type="tel" id="setShopPhone" class="modal-input" maxlength="24" placeholder="+91 98765 43210">
+              </div>
+              <div class="form-group">
+                <label for="setShopGstin">GSTIN (optional)</label>
+                <input type="text" id="setShopGstin" class="modal-input" maxlength="20" placeholder="22AAAAA0000A1Z5">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="setShopAddress">Address</label>
+              <input type="text" id="setShopAddress" class="modal-input" maxlength="120" placeholder="Main Market, City">
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="setDefaultPrint">Default Print Size</label>
+                <select id="setDefaultPrint" class="modal-input">
+                  <option value="thermal-58">Thermal 58mm</option>
+                  <option value="thermal-80">Thermal 80mm</option>
+                  <option value="a4">Standard A4</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="setDefaultGst">Default GST %</label>
+                <select id="setDefaultGst" class="modal-input">
+                  <option value="0">0%</option>
+                  <option value="5">5%</option>
+                  <option value="12">12%</option>
+                  <option value="18">18%</option>
+                  <option value="28">28%</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <h3>Appearance &amp; Feedback</h3>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Theme</label>
+                <div class="seg-control" id="themeControl">
+                  <button type="button" class="seg-btn active" data-theme="dark">Dark</button>
+                  <button type="button" class="seg-btn" data-theme="light">Light</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Motion</label>
+                <div class="seg-control" id="motionControl">
+                  <button type="button" class="seg-btn active" data-motion="smooth">Smooth</button>
+                  <button type="button" class="seg-btn" data-motion="instant">Instant</button>
+                </div>
+              </div>
+            </div>
+            <label class="switch-row">
+              <span>Keypad click sound</span>
+              <input type="checkbox" id="soundToggle" class="switch-input">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row">
+              <span>Haptic vibration</span>
+              <input type="checkbox" id="vibrateToggle" class="switch-input">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="surface-card">
+            <h3>App &amp; Backups</h3>
+            <p class="card-copy" id="accountStatusCopy">Sign in with Google to sync your invoices, products, and ledger across devices.</p>
+            <div class="backup-actions">
+              <button type="button" class="btn btn-secondary" id="exportJsonBtn">Export Backup (JSON)</button>
+              <button type="button" class="btn btn-secondary" id="exportCsvBtn">Export Invoices CSV</button>
+              <label class="btn btn-secondary file-label" for="importJsonInput">
+                Restore JSON Backup
+                <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
+              </label>
+              <button type="button" class="btn btn-primary" id="settingsInstallBtn">Install QuickBill App</button>
+              <a class="btn btn-secondary file-label" id="downloadApkLink" href="/download/QuickBill.apk" download="QuickBill.apk" style="text-decoration:none;">Download Android APK</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Mobile navigation">
+      <button type="button" class="bnav-item active" data-view="bill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+        <span>Bill</span>
+      </button>
+      <button type="button" class="bnav-item" data-view="products">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span>Products</span>
+      </button>
+      <button type="button" class="bnav-item" data-view="invoices">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Invoices</span>
+      </button>
+      <button type="button" class="bnav-item" data-view="ledger">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>Ledger</span>
+      </button>
+      <button type="button" class="bnav-item" data-view="reports">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Reports</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Save / Checkout -->
+  <div id="saveModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h2 id="saveModalTitle">Save Invoice</h2>
+        <button type="button" class="modal-close" data-close="saveModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group autocomplete-wrap">
+          <label for="modalCustomerName">Customer Name <span class="opt">(blank = Walk-in)</span></label>
+          <input type="text" id="modalCustomerName" class="modal-input" placeholder="Search or type customer name" autocomplete="off" maxlength="60">
+          <div id="customerSuggestions" class="suggestions" hidden></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="modalDiscountValue">Discount</label>
+            <div class="input-with-toggle">
+              <input type="number" id="modalDiscountValue" class="modal-input" placeholder="0" min="0" step="0.01" inputmode="decimal">
+              <div class="mini-seg">
+                <button type="button" class="mini-seg-btn active" data-disc-type="flat">₹</button>
+                <button type="button" class="mini-seg-btn" data-disc-type="percent">%</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="modalGstPercent">GST (%)</label>
+            <select id="modalGstPercent" class="modal-input">
+              <option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="modalCarriageCharge">Carriage / Bhada (₹)</label>
+          <input type="number" id="modalCarriageCharge" class="modal-input" placeholder="0" min="0" step="1" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label>Payment Status</label>
+          <div class="seg-control" id="paymentStatusControl">
+            <button type="button" class="seg-btn active" data-status="paid">Paid</button>
+            <button type="button" class="seg-btn" data-status="partial">Partial</button>
+            <button type="button" class="seg-btn" data-status="unpaid">Unpaid</button>
+          </div>
+        </div>
+        <div class="form-group" id="amountPaidGroup" hidden>
+          <label for="modalAmountPaid">Amount Paid Now (₹)</label>
+          <input type="number" id="modalAmountPaid" class="modal-input" placeholder="0" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <div class="summary-box tabular">
+          <div class="sum-row"><span>Subtotal</span><span id="sumSubtotal">₹0.00</span></div>
+          <div class="sum-row" id="sumDiscountRow" hidden><span>Discount</span><span id="sumDiscount">-₹0.00</span></div>
+          <div class="sum-row" id="sumGstRow" hidden><span id="sumGstLabel">GST</span><span id="sumGst">₹0.00</span></div>
+          <div class="sum-row" id="sumCarriageRow" hidden><span>Carriage / Bhada</span><span id="sumCarriage">₹0.00</span></div>
+          <div class="sum-row sum-total"><span>Grand Total</span><span id="sumGrandTotal">₹0.00</span></div>
+          <div class="sum-row sum-due" id="sumDueRow" hidden><span>Balance Due</span><span id="sumDue">₹0.00</span></div>
+        </div>
+        <div class="save-actions">
+          <button type="button" class="btn btn-primary" id="saveOnlyBtn">Save Invoice</button>
+          <button type="button" class="btn btn-secondary" id="savePreviewBtn">Save &amp; Preview PDF</button>
+          <button type="button" class="btn btn-secondary" id="saveShareBtn">Save &amp; Share PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add/Edit Product -->
+  <div id="productModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="productModalTitle">Add Product</h2>
+        <button type="button" class="modal-close" data-close="productModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="prodName">Product Name</label>
+          <input type="text" id="prodName" class="modal-input" maxlength="60" placeholder="e.g., Basmati Rice 5kg">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="prodPrice">Rate (₹)</label>
+            <input type="number" id="prodPrice" class="modal-input" min="0.01" step="0.01" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label for="prodUnit">Unit</label>
+            <select id="prodUnit" class="modal-input">
+              <option value="pcs">pcs</option><option value="kg">kg</option><option value="g">g</option>
+              <option value="L">L</option><option value="box">box</option><option value="pack">pack</option>
+              <option value="bag">bag</option><option value="m">m</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="prodCategory">Category</label>
+            <input type="text" id="prodCategory" class="modal-input" maxlength="32" placeholder="Grocery, General...">
+          </div>
+          <div class="form-group">
+            <label for="prodSku">SKU / Code <span class="opt">(opt)</span></label>
+            <input type="text" id="prodSku" class="modal-input" maxlength="32" placeholder="RIC-05">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="prodGst">GST %</label>
+            <select id="prodGst" class="modal-input">
+              <option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prodStock">Stock Qty</label>
+            <input type="number" id="prodStock" class="modal-input" min="0" step="1" placeholder="0">
+          </div>
+        </div>
+        <div class="dialog-btns">
+          <button type="button" class="btn btn-secondary" data-close="productModal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveProductBtn">Save Product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Collect Udhaar Payment -->
+  <div id="paymentModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2 id="paymentModalTitle">Collect Payment</h2>
+        <button type="button" class="modal-close" data-close="paymentModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-copy" id="paymentInvoiceMeta"></p>
+        <div class="form-group">
+          <label for="payAmount">Amount Received (₹)</label>
+          <input type="number" id="payAmount" class="modal-input tabular" min="0.01" step="0.01" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label for="payMethod">Payment Method</label>
+          <select id="payMethod" class="modal-input">
+            <option value="cash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="card">Card</option>
+            <option value="bank">Bank Transfer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="payNote">Note <span class="opt">(optional)</span></label>
+          <input type="text" id="payNote" class="modal-input" maxlength="120" placeholder="e.g., GPay ref or settled">
+        </div>
+        <div class="dialog-btns">
+          <button type="button" class="btn btn-secondary" data-close="paymentModal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="submitPaymentBtn">Record Payment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Invoice Preview / PDF / Print -->
+  <div id="previewModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle" hidden>
+    <div class="modal-card modal-xl">
+      <div class="modal-head">
+        <h2 id="previewModalTitle">Invoice Preview</h2>
+        <button type="button" class="modal-close" data-close="previewModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="preview-toolbar">
+        <div class="seg-control" id="previewFormatControl">
+          <button type="button" class="seg-btn active" data-fmt="thermal-58">58mm</button>
+          <button type="button" class="seg-btn" data-fmt="thermal-80">80mm</button>
+          <button type="button" class="seg-btn" data-fmt="a4">A4 PDF</button>
+        </div>
+      </div>
+      <div class="preview-stage">
+        <div id="previewPaper" class="preview-paper"></div>
+      </div>
+      <div class="preview-actions">
+        <button type="button" class="btn btn-primary" id="previewShareBtn">Share PDF</button>
+        <button type="button" class="btn btn-secondary" id="previewDownloadBtn">Download PDF</button>
+        <button type="button" class="btn btn-secondary" id="previewPrintBtn">Print</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: iOS Add to Home Screen Guide -->
+  <div id="iosInstallModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2 id="iosInstallTitle">Install on iPhone / iPad</h2>
+        <button type="button" class="modal-close" data-close="iosInstallModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-copy">To install QuickBill like a native app in Safari:</p>
+        <ol class="ios-steps">
+          <li>Tap the <strong>Share</strong> button at the bottom of Safari.</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+          <li>Tap <strong>Add</strong> in the top-right corner.</li>
+        </ol>
+        <button type="button" class="btn btn-primary btn-block" data-close="iosInstallModal">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirm -->
+  <div id="confirmModal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-head"><h2 id="confirmTitle">Confirm</h2></div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="modal-copy"></p>
+        <div class="dialog-btns">
+          <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmYesBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMessage"></span>
+    <button type="button" class="toast-action" id="toastActionBtn" hidden>Undo</button>
+  </div>
+
+  <div id="printArea" class="print-area" aria-hidden="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

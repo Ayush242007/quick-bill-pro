@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "Invoice": {
+      "title": "Invoice",
+      "description": "A saved shop invoice owned by a signed-in merchant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Optional copy of doc ID (== invoiceId, immutable).", "maxLength": 128 },
+        "ownerId": { "type": "string", "description": "Owner Auth UID (immutable).", "maxLength": 128 },
+        "invoiceNo": { "type": "string", "description": "Sequential invoice number (immutable).", "maxLength": 11, "pattern": "^INV-[0-9]{4,7}$" },
+        "customer": { "type": "string", "description": "Customer display name or Walk-in label.", "maxLength": 80 },
+        "isWalkIn": { "type": "boolean" },
+        "items": { "type": "array", "description": "Line items { id, name, price, qty, total } (1..200 items)." },
+        "subtotal": { "type": "number" },
+        "discountType": { "type": "string", "pattern": "^(flat|percent)$" },
+        "discountValue": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxableAmount": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "carriageCharge": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentStatus": { "type": "string", "pattern": "^(paid|partial|unpaid)$" },
+        "amountPaid": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "ownerId", "invoiceNo", "customer", "isWalkIn", "items",
+        "subtotal", "discountType", "discountValue", "discountAmount",
+        "taxableAmount", "gstPercent", "gstAmount", "carriageCharge",
+        "total", "paymentStatus", "amountPaid", "balanceDue",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ShopSettings": {
+      "title": "Shop Settings",
+      "description": "Per-user shop profile, monotonic integer counters, customer list, and UI preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "shopName": { "type": "string", "maxLength": 60 },
+        "shopPhone": { "type": "string", "maxLength": 24 },
+        "shopAddress": { "type": "string", "maxLength": 120 },
+        "shopGstin": { "type": "string", "maxLength": 20 },
+        "defaultPrintFormat": { "type": "string", "pattern": "^(thermal-58|thermal-80|a4)$" },
+        "defaultGst": { "type": "number" },
+        "theme": { "type": "string", "pattern": "^(dark|light)$" },
+        "motion": { "type": "string", "pattern": "^(smooth|instant)$" },
+        "sound": { "type": "boolean" },
+        "vibrate": { "type": "boolean" },
+        "invoiceSeq": { "type": "integer" },
+        "walkInSeq": { "type": "integer" },
+        "customers": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "ownerId", "shopName", "shopPhone", "shopAddress", "shopGstin",
+        "defaultPrintFormat", "defaultGst", "theme", "motion",
+        "sound", "vibrate", "invoiceSeq", "walkInSeq", "customers", "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Reusable shop catalog item for one-tap billing and optional stock tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 60 },
+        "price": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 16 },
+        "category": { "type": "string", "maxLength": 32 },
+        "sku": { "type": "string", "maxLength": 32 },
+        "gstPercent": { "type": "number" },
+        "stock": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "ownerId", "name", "price", "unit", "category", "sku",
+        "gstPercent", "stock", "createdAt", "updatedAt"
+      ]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Recorded payment entry against a customer's invoice for Udhaar ledger tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "invoiceNo": { "type": "string", "maxLength": 11, "pattern": "^INV-[0-9]{4,7}$" },
+        "customer": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "pattern": "^(cash|upi|card|bank)$" },
+        "note": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "ownerId", "invoiceId", "invoiceNo", "customer",
+        "amount", "method", "note", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Saved shop invoices filtered by ownerId == request.auth.uid."
+    },
+    "/shopSettings/{ownerId}": {
+      "schema": "ShopSettings",
+      "description": "Owner-scoped shop profile, monotonic counters, customer list, and preferences."
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Owner-scoped product catalog for fast one-tap billing."
+    },
+    "/payments/{paymentId}": {
+      "schema": "Payment",
+      "description": "Owner-scoped Udhaar payment history linked to invoices."
+    }
+  }
+}
