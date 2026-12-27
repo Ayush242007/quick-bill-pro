@@ -4,9 +4,10 @@ Full-stack installable shop billing, product catalog, customer Udhaar ledger, sa
 
 ## Live App & Downloads
 
-- **Web / iPhone App:** https://quickbill-pro-127194092598.asia-southeast1.run.app
+- **Android APK (one-click download from GitHub):** [Download `QuickBill.apk` (v3.5.0 · 6.4 MB)](https://github.com/Ayush242007/quick-bill-pro/raw/main/downloads/QuickBill.apk)
+- **Android APK (browse file in repo):** [`downloads/QuickBill.apk`](downloads/QuickBill.apk)
 - **Android APK (direct live download):** https://quickbill-pro-127194092598.asia-southeast1.run.app/download/QuickBill.apk
-- **Android APK (saved in this repo):** [`downloads/QuickBill.apk`](downloads/QuickBill.apk)
+- **Web / iPhone App:** https://quickbill-pro-127194092598.asia-southeast1.run.app
 
 ## Key Features
 
