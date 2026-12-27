@@ -1,6 +1,7 @@
 {
   "name": "quickbill-pro",
   "version": "2.0.0",
+  "author": "Ayush Tarani (https://github.com/Ayush242007)",
   "private": true,
   "type": "module",
   "scripts": {

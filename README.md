@@ -71,3 +71,8 @@ npm run build && npx cap sync android
 cd android && ./gradlew assembleDebug --no-daemon
 # Output: android/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+## Author
+
+Crafted & owned by **Ayush Tarani** (`@ayushtarani`) — [github.com/Ayush242007](https://github.com/Ayush242007)
+

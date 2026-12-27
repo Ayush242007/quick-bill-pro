@@ -1,11 +1,11 @@
 /**
- * Versioned Service Worker for QuickBill Pro (v3.4.0).
+ * Versioned Service Worker for QuickBill Pro (v3.5.0).
  * - Forces immediate cleanup of older caches on activate.
  * - Never caches HTML responses under CSS/JS asset URLs.
  * - Uses network-first for navigation/HTML so deploys always match hashed assets.
  */
 
-const CACHE_VERSION = 'quickbill-pro-v3.4.0';
+const CACHE_VERSION = 'quickbill-pro-v3.5.0';
 const APP_SHELL = [
   './manifest.json',
   './icons/icon-192.png',

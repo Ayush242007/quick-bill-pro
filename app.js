@@ -1,5 +1,6 @@
 /**
  * QuickBill Pro v3 — Full Installable Mobile & Desktop Shop App
+ * Author: Ayush Tarani (@ayushtarani · github.com/Ayush242007)
  * Views: New Bill · Product Catalog · Invoices · Customer Ledger · Reports · Settings
  * Features: PWA install prompt + iOS guide, Invoice Preview/PDF Share/Print,
  * atomic Udhaar payment collection, real-time account sync, zero localStorage guest fallback.
@@ -619,7 +620,7 @@ function renderBill(scrollToBottom = false) {
   const box = $('billList');
   box.innerHTML = '';
   if (items.length === 0) {
-    box.innerHTML = `<div class="empty-state"><p class="empty-title">Ready to bill</p><p class="empty-sub">Tap a product above or enter a price &amp; quantity on the keypad.</p></div>`;
+    box.innerHTML = `<div class="empty-state"><p class="empty-title">Ready to bill</p><p class="empty-sub">Tap a product above or enter a price &amp; quantity on the keypad.</p><span class="empty-watermark" aria-hidden="true">© ayushtarani</span></div>`;
     return;
   }
 

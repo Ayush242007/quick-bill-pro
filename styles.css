@@ -591,7 +591,7 @@ select.modal-input { cursor: pointer; }
   .stats-grid { grid-template-columns: repeat(4, 1fr); }
   .charts-grid { grid-template-columns: 1.4fr 1fr; }
   .settings-grid { grid-template-columns: repeat(2, 1fr); }
-  .settings-grid .surface-card:last-child { grid-column: 1 / -1; }
+  .settings-grid .surface-card:nth-child(n+3) { grid-column: 1 / -1; }
   .preview-actions { grid-template-columns: 1.4fr 1fr 1fr; }
   .preview-actions .btn-primary { grid-column: auto; }
 }
@@ -625,3 +625,36 @@ select.modal-input { cursor: pointer; }
   .print-area { display: block !important; color: #000; background: #fff; }
   .receipt-thermal-58, .receipt-thermal-80, .receipt-a4 { margin: 0 auto; box-shadow: none; }
 }
+
+/* ---------- Creator Signature Watermark (Ayush Tarani) ---------- */
+.brand-watermark {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 6px 4px 2px; border-top: 1px solid var(--border); user-select: none;
+}
+.wm-sig {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent); opacity: 0.72;
+}
+.wm-sub {
+  font-size: 10px; color: var(--text-subtle); opacity: 0.85;
+}
+.empty-watermark {
+  margin-top: 14px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--text-subtle); opacity: 0.45; user-select: none;
+}
+.about-watermark-card {
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;
+}
+.about-wm-row { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.about-wm-badge {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: var(--accent-soft); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--accent);
+  font-size: 14px; font-weight: 800; letter-spacing: 0.04em;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.about-wm-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.about-wm-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+.about-wm-handle { color: var(--accent); font-weight: 600; }
+.about-wm-link { text-decoration: none; color: var(--text-muted); border-color: var(--border); }
+.about-wm-link:hover { color: var(--text); }
